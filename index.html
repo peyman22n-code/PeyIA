@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a2b">
+  <title>peyIA — Your Lifetime AI</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">P</div>
+        <div><strong>peyIA</strong><small>YOUR LIFETIME AI</small></div>
+      </div>
+      <button class="new-chat" id="newChat">＋ <span data-i18n="newChat">New conversation</span></button>
+      <div class="nav-label" data-i18n="workspace">WORKSPACE</div>
+      <button class="nav-item active" data-tab="chat">◉ <span data-i18n="assistant">peyIA Assistant</span></button>
+      <button class="nav-item" data-tab="memory">▤ <span data-i18n="memory">My Memory</span></button>
+      <button class="nav-item" data-tab="identity">◎ <span data-i18n="identity">peyIA ID</span></button>
+      <div class="sidebar-bottom">
+        <div class="status-dot"></div><span data-i18n="localPrototype">Local prototype</span>
+        <small>v0.1</small>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="menu-button" id="menuButton" aria-label="Menu">☰</button>
+        <div class="top-title"><span class="live-dot"></span><span data-i18n="personalSpace">Your personal space</span></div>
+        <label class="language-picker">
+          <span class="sr-only">Language</span>
+          <select id="language">
+            <option value="en">English</option>
+            <option value="fa">فارسی</option>
+            <option value="de">Deutsch</option>
+            <option value="es">Español</option>
+            <option value="fr">Français</option>
+            <option value="ar">العربية</option>
+          </select>
+        </label>
+      </header>
+
+      <section class="view active" id="chatView">
+        <div class="welcome">
+          <div class="eyebrow" data-i18n="welcomeEyebrow">A COMPANION FOR THE JOURNEY</div>
+          <h1 data-i18n="greeting">Your life.<br><em>One intelligence.</em></h1>
+          <p data-i18n="welcomeText">A place to think, learn, plan and grow — with an assistant that gets more useful over time.</p>
+        </div>
+        <div class="chat-panel">
+          <div class="messages" id="messages">
+            <div class="message assistant-message">
+              <div class="avatar">P</div>
+              <div class="bubble"><span data-i18n="helloMessage">Hello. I'm the first interface of peyIA. I can help you organize thoughts and keep notes in this prototype. What would you like to work on?</span></div>
+            </div>
+          </div>
+          <form id="chatForm" class="composer">
+            <textarea id="messageInput" rows="1" data-i18n-placeholder="messagePlaceholder" placeholder="Write a message..." required></textarea>
+            <button type="submit" aria-label="Send">↑</button>
+          </form>
+          <div class="prototype-note" data-i18n="prototypeNote">Prototype mode: replies are local demonstrations, not connected to an AI model yet.</div>
+        </div>
+        <div class="suggestions">
+          <button data-prompt="Help me plan my week">↗ <span data-i18n="suggest1">Plan my week</span></button>
+          <button data-prompt="Save a note to my memory">⌁ <span data-i18n="suggest2">Save a memory</span></button>
+          <button data-prompt="Help me learn something new">✧ <span data-i18n="suggest3">Learn something</span></button>
+        </div>
+      </section>
+
+      <section class="view" id="memoryView">
+        <div class="page-heading"><div class="eyebrow" data-i18n="memoryEyebrow">YOUR PERSONAL CONTEXT</div><h1 data-i18n="memoryTitle">My Memory</h1><p data-i18n="memoryIntro">Keep the details you want peyIA to retain. You stay in control.</p></div>
+        <form id="memoryForm" class="memory-form">
+          <input id="memoryInput" maxlength="240" data-i18n-placeholder="memoryPlaceholder" placeholder="Add something you want to remember..." required>
+          <button type="submit" data-i18n="saveMemory">Save memory</button>
+        </form>
+        <div id="memoryList" class="memory-list"></div>
+        <p class="privacy-note" data-i18n="memoryPrivacy">In this prototype, memories are stored only in this browser on this device. They are not synced or backed up.</p>
+      </section>
+
+      <section class="view" id="identityView">
+        <div class="page-heading"><div class="eyebrow">peyIA ID</div><h1 data-i18n="identityTitle">One identity. Every experience.</h1><p data-i18n="identityIntro">Your future account will connect your settings, memory and experiences across peyIA products.</p></div>
+        <div class="identity-card">
+          <div class="identity-symbol">◎</div><div><span class="card-kicker" data-i18n="accountStatus">ACCOUNT STATUS</span><h2 data-i18n="guestMode">Guest mode</h2><p data-i18n="identityStatus">No account or cloud identity has been created in this prototype.</p></div>
+        </div>
+        <div class="feature-grid">
+          <article><span>01</span><h3 data-i18n="privacyTitle">Privacy by design</h3><p data-i18n="privacyText">Clear controls for viewing, editing, exporting and deleting personal data.</p></article>
+          <article><span>02</span><h3 data-i18n="portableTitle">Portable identity</h3><p data-i18n="portableText">A consistent identity across web and mobile, designed for user-controlled portability.</p></article>
+        </div>
+      </section>
+      <footer><span>© peyIA</span><span data-i18n="footerText">Built for a lifetime of learning.</span></footer>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

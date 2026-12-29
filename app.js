@@ -46,20 +46,6 @@ function getChatHistory(){
 let chatHistory = getChatHistory();
 
 function addMessage(text,kind,save=true){
-  const row=document.createElement("div");
-  row.className=`message ${kind==="user"?"user-message":"assistant-message"}`;
-
-  const avatar=document.createElement("div");
-  avatar.className="avatar";
-  avatar.textContent=kind==="user"?"●":"P";
-
-  const bubble=document.createElement("div");
-  bubble.className="bubble";
-  bubble.textContent=text;
-
-  row.append(avatar,bubble);
-  $("#messages").append(row);
-  $("#messages").scrollTop=$("#messages").scrollHeight;
 
   if(save && ["user","assistant"].includes(kind)){
     chatHistory.push({role:kind,content:text});

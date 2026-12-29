@@ -90,13 +90,12 @@ const response = await fetch("/api/engine", {
       headers: {
         "Content-Type": "application/json"
       },
-      body: JSON.stringify({
+body: JSON.stringify({
   message: value,
   messages: chatHistory.slice(-20),
-  memories: getMemories().slice(0,20).map(item => item.text)
+  memories: getMemories().slice(0, 20).map(item => item.text)
 })
-      })
-    });
+});
 
     const data = await response.json();
 

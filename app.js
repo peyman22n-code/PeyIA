@@ -64,9 +64,9 @@ $("#chatForm").addEventListener("submit", async e => {
 
     const data = await response.json();
 
-    if (!response.ok || !data.ok) {
-      throw new Error(data.error || "AI request failed");
-    }
+  throw new Error(
+  `${data.error || "AI request failed"} | Status: ${data.providerStatus || response.status} | Details: ${data.details || "No details"}`
+);
 
     addMessage(data.reply || "No response received.", "assistant");
 

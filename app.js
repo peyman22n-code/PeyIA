@@ -66,11 +66,7 @@ function restoreChatHistory(){
     addMessage(t("helloMessage"),"assistant",false);
   }
 }
-  const row=document.createElement("div");row.className=`message ${kind==="user"?"user-message":"assistant-message"}`;
-  const avatar=document.createElement("div");avatar.className="avatar";avatar.textContent=kind==="user"?"●":"P";
-  const bubble=document.createElement("div");bubble.className="bubble";bubble.textContent=text;
-  row.append(avatar,bubble);$("#messages").append(row);$("#messages").scrollTop=$("#messages").scrollHeight;
-}
+
 $("#language").addEventListener("change",e=>{lang=e.target.value;localStorage.setItem("life-language",lang);applyLanguage()});
 document.querySelectorAll(".nav-item").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll(".nav-item").forEach(x=>x.classList.remove("active"));btn.classList.add("active");document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));$("#"+btn.dataset.tab+"View").classList.add("active");$("#sidebar").classList.remove("open")}));
 $("#menuButton").onclick=()=>$("#sidebar").classList.toggle("open");

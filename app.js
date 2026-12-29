@@ -51,7 +51,7 @@ $("#chatForm").addEventListener("submit", async e => {
   input.value = "";
 
   try {
-    const response = await fetch("/api/chat", {
+    const response = awaitfetch("/api/engine", {", {
       method: "POST",
       headers: {
         "Content-Type": "application/json"

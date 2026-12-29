@@ -91,6 +91,34 @@ function renderMemories(){
     row.append(p,date,del);list.append(row);
   });
 }
+function exportPeyiaBackup(){
+  const backup = {
+    format: "peyia-backup",
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    identity: getPeyiaID(),
+    language: lang,
+    memories: getMemories(),
+    chatHistory: getChatHistory()
+  };
+
+  const blob = new Blob(
+    [JSON.stringify(backup, null, 2)],
+    {type: "application/json"}
+  );
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "peyia-backup.json";
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  URL.revokeObjectURL(url);
+}
 const chatHistoryKey = "peyia-chat-history-v1";
 
 function getChatHistory(){

@@ -119,6 +119,77 @@ function exportPeyiaBackup(){
 
   URL.revokeObjectURL(url);
 }
+function importPeyiaBackup(file){
+  const reader = new FileReader();
+
+  reader.onload = () => {
+    try {
+      const backup = JSON.parse(reader.result);
+
+      const validId =
+        typeof backup.identity === "string" &&
+        /^PEY-[A-Z0-9-]{8,}$/.test(backup.identity);
+
+      const validMemories =
+        Array.isArray(backup.memories) &&
+        backup.memories.every(x =>
+          x && typeof x.text === "string" &&
+          typeof x.created === "number"
+        );
+
+      const validChat =
+        Array.isArray(backup.chatHistory) &&
+        backup.chatHistory.every(x =>
+          x &&
+          ["user", "assistant"].includes(x.role) &&
+          typeof x.content === "string"
+        );
+
+      if (
+        backup.format !== "peyia-backup" ||
+        backup.version !== 1 ||
+        !validId ||
+        !validMemories ||
+        !validChat
+      ) {
+        throw new Error("Invalid backup");
+      }
+
+      if (!confirm(
+        lang === "fa"
+          ? "اطلاعات فعلی با نسخه پشتیبان جایگزین می‌شود. ادامه می‌دهی؟"
+          : "Current data will be replaced. Continue?"
+      )) return;
+
+      localStorage.setItem(identityKey, backup.identity);
+      localStorage.setItem(memoriesKey, JSON.stringify(backup.memories));
+      localStorage.setItem(
+        chatHistoryKey,
+        JSON.stringify(backup.chatHistory.slice(-30))
+      );
+
+      if (translations[backup.language]) {
+        lang = backup.language;
+        localStorage.setItem("life-language", lang);
+      }
+
+      chatHistory = getChatHistory();
+      applyLanguage();
+      restoreChatHistory();
+
+      alert(lang === "fa"
+        ? "پشتیبان با موفقیت بازیابی شد."
+        : "Backup restored successfully.");
+
+    } catch (error) {
+      alert(lang === "fa"
+        ? "فایل پشتیبان معتبر نیست."
+        : "Invalid backup file.");
+    }
+  };
+
+  reader.readAsText(file);
+}
 const chatHistoryKey = "peyia-chat-history-v1";
 
 function getChatHistory(){

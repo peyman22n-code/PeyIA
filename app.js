@@ -46,6 +46,30 @@ function getChatHistory(){
 let chatHistory = getChatHistory();
 
 function addMessage(text,kind,save=true){
+  if(save && ["user","assistant"].includes(kind)){
+    chatHistory.push({role:kind,content:text});
+    chatHistory=chatHistory.slice(-30);
+    localStorage.setItem(chatHistoryKey,JSON.stringify(chatHistory));
+  }
+
+  const box=$("#messages");
+  if(!box)return;
+
+  const message=document.createElement("div");
+  message.className="message "+(kind==="user"?"user-message":"assistant-message");
+
+  const avatar=document.createElement("div");
+  avatar.className="avatar";
+  avatar.textContent=kind==="user"?"U":"P";
+
+  const bubble=document.createElement("div");
+  bubble.className="bubble";
+  bubble.textContent=text;
+
+  message.append(avatar,bubble);
+  box.appendChild(message);
+  box.scrollTop=box.scrollHeight;
+}
 
   if(save && ["user","assistant"].includes(kind)){
     chatHistory.push({role:kind,content:text});

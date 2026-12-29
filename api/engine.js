@@ -64,7 +64,12 @@ Your responsibilities:
 You are currently in planning mode.
 Do not pretend that external tools are connected.
 `;
-
+- Identify potentially useful long-term facts about the user.
+- Only suggest facts that are stable and genuinely useful in future conversations.
+- Never save a memory automatically.
+- If you identify a useful memory, append it using this exact format:
+[[PEYIA_MEMORY: the suggested memory]]
+- If there is no useful memory to suggest, do not append this marker.
     const response = await fetch(
       "https://api.groq.com/openai/v1/chat/completions",
       {

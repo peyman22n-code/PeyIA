@@ -30,7 +30,56 @@ function renderMemories(){
     row.append(p,date,del);list.append(row);
   });
 }
-function addMessage(text,kind){
+const chatHistoryKey = "peyia-chat-history-v1";
+
+function getChatHistory(){
+  try {
+    const items = JSON.parse(localStorage.getItem(chatHistoryKey) || "[]");
+    return Array.isArray(items)
+      ? items.filter(x => x && ["user","assistant"].includes(x.role) && typeof x.content === "string").slice(-30)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+let chatHistory = getChatHistory();
+
+function addMessage(text,kind,save=true){
+  const row=document.createElement("div");
+  row.className=`message ${kind==="user"?"user-message":"assistant-message"}`;
+
+  const avatar=document.createElement("div");
+  avatar.className="avatar";
+  avatar.textContent=kind==="user"?"●":"P";
+
+  const bubble=document.createElement("div");
+  bubble.className="bubble";
+  bubble.textContent=text;
+
+  row.append(avatar,bubble);
+  $("#messages").append(row);
+  $("#messages").scrollTop=$("#messages").scrollHeight;
+
+  if(save && ["user","assistant"].includes(kind)){
+    chatHistory.push({role:kind,content:text});
+    chatHistory=chatHistory.slice(-30);
+    localStorage.setItem(chatHistoryKey,JSON.stringify(chatHistory));
+  }
+}
+
+function restoreChatHistory(){
+  const box=$("#messages");
+  if(!box)return;
+
+  box.innerHTML="";
+
+  if(chatHistory.length){
+    chatHistory.forEach(item=>addMessage(item.content,item.role,false));
+  } else {
+    addMessage(t("helloMessage"),"assistant",false);
+  }
+}
   const row=document.createElement("div");row.className=`message ${kind==="user"?"user-message":"assistant-message"}`;
   const avatar=document.createElement("div");avatar.className="avatar";avatar.textContent=kind==="user"?"●":"P";
   const bubble=document.createElement("div");bubble.className="bubble";bubble.textContent=text;

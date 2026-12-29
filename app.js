@@ -80,6 +80,7 @@ function applyLanguage(){
 function getMemories(){try{return JSON.parse(localStorage.getItem(memoriesKey)||"[]")}catch{return []}}
 function renderMemories(){
   const list=$("#memoryList"), items=getMemories(); list.innerHTML="";
+  renderIdentity();
   if(!items.length){list.innerHTML=`<div class="empty-state">${t("emptyMemory")}</div>`;return}
   items.forEach(item=>{
     const row=document.createElement("div");row.className="memory-item";

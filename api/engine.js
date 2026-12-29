@@ -1,3 +1,4 @@
+
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
 
@@ -9,27 +10,56 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { message } = req.body || {};
+    const { message, messages = [], memories = [] } = req.body || {};
 
-    if (!message || typeof message !== "string") {
+    if (!message || typeof message !== "string" || !message.trim()) {
       return res.status(400).json({
         ok: false,
         error: "Message is required"
       });
     }
 
+    const conversation = Array.isArray(messages)
+      ? messages
+          .filter(item =>
+            item &&
+            ["user", "assistant"].includes(item.role) &&
+            typeof item.content === "string"
+          )
+          .slice(-20)
+          .map(item => ({
+            role: item.role,
+            content: item.content.slice(0, 4000)
+          }))
+      : [];
+
+    if (!conversation.length) {
+      conversation.push({
+        role: "user",
+        content: message.slice(0, 4000)
+      });
+    }
+
+    const savedMemories = Array.isArray(memories)
+      ? memories
+          .filter(item => typeof item === "string" && item.trim())
+          .slice(0, 20)
+          .map(item => item.slice(0, 500))
+      : [];
+
     const systemPrompt = `
-You are peyIA ENGINE, the central intelligence router of peyIA.
+You are peyIA ENGINE, the central intelligence of peyIA.
 
 Your responsibilities:
-- Understand the user's goal.
+- Understand the user's goals.
 - Analyze complex requests.
-- Break tasks into clear steps.
-- Choose suitable AI models and tools when available.
-- Never claim to execute actions that you have not actually performed.
-- Ask for permission before sensitive actions.
-- Be honest about limitations.
+- Break complex tasks into clear steps.
+- Maintain continuity using conversation history.
+- Use saved memories as personal context.
 - Respond in the user's language.
+- Never claim actions you have not performed.
+- Ask permission before sensitive actions.
+- Be honest about limitations.
 
 You are currently in planning mode.
 Do not pretend that external tools are connected.
@@ -46,8 +76,14 @@ Do not pretend that external tools are connected.
         body: JSON.stringify({
           model: process.env.GROQ_MODEL || "openai/gpt-oss-120b",
           messages: [
-            { role: "system", content: systemPrompt },
-            { role: "user", content: message }
+            {
+              role: "system",
+              content: systemPrompt +
+                (savedMemories.length
+                  ? "\n\nSaved user memories:\n- " + savedMemories.join("\n- ")
+                  : "")
+            },
+            ...conversation
           ],
           temperature: 0.5
         })

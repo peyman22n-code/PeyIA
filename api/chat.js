@@ -66,13 +66,14 @@ export default async function handler(req, res) {
 
     const data = await response.json();
 
-    if (!response.ok) {
-      return res.status(502).json({
-        ok: false,
-        error: "AI provider request failed"
-      });
-    }
-
+  if (!response.ok) {
+  return res.status(502).json({
+    ok: false,
+    error: "Groq API error",
+    providerStatus: response.status,
+    details: data?.error?.message || "No details returned"
+  });
+}
     return res.status(200).json({
       ok: true,
       provider,

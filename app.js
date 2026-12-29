@@ -114,4 +114,4 @@ if (!response.ok || !data.ok) {
 $("#memoryForm").addEventListener("submit",e=>{e.preventDefault();const input=$("#memoryInput"),value=input.value.trim();if(!value)return;const items=getMemories();items.unshift({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),text:value,created:Date.now()});localStorage.setItem(memoriesKey,JSON.stringify(items));input.value="";renderMemories()});
 document.querySelectorAll("[data-prompt]").forEach(btn=>btn.onclick=()=>{document.querySelector('[data-tab="chat"]').click();$("#messageInput").value=btn.dataset.prompt;$("#messageInput").focus()});
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
-applyLanguage();
+applyLanguage();restoreChatHistory();

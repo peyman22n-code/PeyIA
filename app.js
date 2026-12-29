@@ -47,6 +47,12 @@ let chatHistory = getChatHistory();
 
 function addMessage(text,kind,save=true){
   
+function addMessage(text,kind,save=true){
+  if(save && ["user","assistant"].includes(kind)){
+    chatHistory.push({role:kind,content:text});
+    chatHistory=chatHistory.slice(-30);
+    localStorage.setItem(chatHistoryKey,JSON.stringify(chatHistory));
+  }
 
   const box=$("#messages");
   if(!box)return;
@@ -65,13 +71,6 @@ function addMessage(text,kind,save=true){
   message.append(avatar,bubble);
   box.appendChild(message);
   box.scrollTop=box.scrollHeight;
-}
-
-  if(save && ["user","assistant"].includes(kind)){
-    chatHistory.push({role:kind,content:text});
-    chatHistory=chatHistory.slice(-30);
-    localStorage.setItem(chatHistoryKey,JSON.stringify(chatHistory));
-  }
 }
 
 function restoreChatHistory(){

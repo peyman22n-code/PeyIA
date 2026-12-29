@@ -105,8 +105,10 @@ const response = await fetch("/api/engine", {
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        message: value,
-        provider: "groq"
+  message: value,
+  messages: chatHistory.slice(-20),
+  memories: getMemories().slice(0,20).map(item => item.text)
+})
       })
     });
 

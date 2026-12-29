@@ -71,7 +71,7 @@ $("#chatForm").addEventListener("submit", async e => {
     addMessage(data.reply || "No response received.", "assistant");
 
   } catch (error) {
-    addMessage("Connection error. Please try again.", "assistant");
+  addMessage("خطا: " + error.message, "assistant");
   }
 });
 $("#memoryForm").addEventListener("submit",e=>{e.preventDefault();const input=$("#memoryInput"),value=input.value.trim();if(!value)return;const items=getMemories();items.unshift({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),text:value,created:Date.now()});localStorage.setItem(memoriesKey,JSON.stringify(items));input.value="";renderMemories()});

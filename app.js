@@ -9,6 +9,66 @@ ar:{newChat:"محادثة جديدة",workspace:"مساحة العمل",assistan
 let lang = localStorage.getItem("life-language") || "en";
 const $ = s => document.querySelector(s);
 const memoriesKey = "life-memories-v1";
+const identityKey = "peyia-local-identity-v1";
+
+function getPeyiaID(){
+  let id = localStorage.getItem(identityKey);
+
+  if(!id){
+    const unique = crypto.randomUUID
+      ? crypto.randomUUID()
+      : Date.now().toString(36) + Math.random().toString(36).slice(2);
+
+    id = "PEY-" + unique.toUpperCase();
+    localStorage.setItem(identityKey, id);
+  }
+
+  return id;
+}
+
+function renderIdentity(){
+  const card = $("#identityView .identity-card");
+  if(!card) return;
+
+  let panel = $("#peyiaLocalIdentity");
+
+  if(!panel){
+    panel = document.createElement("div");
+    panel.id = "peyiaLocalIdentity";
+    panel.style.cssText =
+      "margin-top:14px;padding:18px;background:#111e30;border:1px solid #26364d;border-radius:14px;";
+
+    card.after(panel);
+  }
+
+  const labels = {
+    fa: ["شناسه اختصاصی peyIA", "تعداد حافظه‌های ذخیره‌شده", "شناسه محلی"],
+    en: ["Your peyIA ID", "Saved memories", "Local identity"],
+    de: ["Deine peyIA ID", "Gespeicherte Erinnerungen", "Lokale Identität"],
+    fr: ["Votre peyIA ID", "Souvenirs enregistrés", "Identité locale"],
+    es: ["Tu peyIA ID", "Recuerdos guardados", "Identidad local"],
+    ar: ["معرّف peyIA الخاص بك", "الذكريات المحفوظة", "هوية محلية"]
+  };
+
+  const words = labels[lang] || labels.en;
+  const count = getMemories().length;
+
+  panel.innerHTML = `
+    <div style="color:#8bd5c5;font-size:12px;margin-bottom:12px">
+      ${words[2]}
+    </div>
+    <div style="font-size:13px;color:#9aabc1;margin-bottom:6px">
+      ${words[0]}
+    </div>
+    <div style="font-size:16px;overflow-wrap:anywhere;letter-spacing:1px">
+      ${getPeyiaID()}
+    </div>
+    <div style="margin-top:18px;color:#9aabc1;font-size:13px">
+      ${words[1]}:
+      <strong style="color:#8bd5c5">${count}</strong>
+    </div>
+  `;
+}
 function t(key){return (translations[lang]||translations.en)[key] || translations.en[key] || key}
 function applyLanguage(){
   const dict=translations[lang]||translations.en, rtl=["fa","ar"].includes(lang);

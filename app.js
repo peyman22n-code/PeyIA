@@ -39,8 +39,41 @@ function addMessage(text,kind){
 $("#language").addEventListener("change",e=>{lang=e.target.value;localStorage.setItem("life-language",lang);applyLanguage()});
 document.querySelectorAll(".nav-item").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll(".nav-item").forEach(x=>x.classList.remove("active"));btn.classList.add("active");document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));$("#"+btn.dataset.tab+"View").classList.add("active");$("#sidebar").classList.remove("open")}));
 $("#menuButton").onclick=()=>$("#sidebar").classList.toggle("open");
-$("#newChat").onclick=()=>{$("#messages").innerHTML="";addMessage(t("helloMessage"),"assistant");document.querySelector('[data-tab="chat"]').click()};
-$("#chatForm").addEventListener("submit",e=>{e.preventDefault();const input=$("#messageInput"),value=input.value.trim();if(!value)return;addMessage(value,"user");input.value="";setTimeout(()=>addMessage(t("demoReply"),"assistant"),250)});
+$("#chatForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  const input = $("#messageInput");
+  const value = input.value.trim();
+
+  if (!value) return;
+
+  addMessage(value, "user");
+  input.value = "";
+
+  try {
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        message: value,
+        provider: "groq"
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.ok) {
+      throw new Error(data.error || "AI request failed");
+    }
+
+    addMessage(data.reply || "No response received.", "assistant");
+
+  } catch (error) {
+    addMessage("Connection error. Please try again.", "assistant");
+  }
+});
 $("#memoryForm").addEventListener("submit",e=>{e.preventDefault();const input=$("#memoryInput"),value=input.value.trim();if(!value)return;const items=getMemories();items.unshift({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),text:value,created:Date.now()});localStorage.setItem(memoriesKey,JSON.stringify(items));input.value="";renderMemories()});
 document.querySelectorAll("[data-prompt]").forEach(btn=>btn.onclick=()=>{document.querySelector('[data-tab="chat"]').click();$("#messageInput").value=btn.dataset.prompt;$("#messageInput").focus()});
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});

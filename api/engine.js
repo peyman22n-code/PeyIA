@@ -69,7 +69,8 @@ Do not pretend that external tools are connected.
 - If you identify a useful memory, append it using this exact format:
 [[PEYIA_MEMORY: the suggested memory]]
 - If there is no useful memory to suggest, do not append this marker.
-    const response = await fetch(`;
+`;
+    const response = await fetch(
       "https://api.groq.com/openai/v1/chat/completions",
       {
         method: "POST",

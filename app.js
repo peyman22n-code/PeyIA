@@ -49,7 +49,7 @@ $("#chatForm").addEventListener("submit", async e => {
 
   addMessage(value, "user");
   input.value = "";
-
+try {
 const response = await fetch("/api/engine", {
       method: "POST",
       headers: {

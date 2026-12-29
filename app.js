@@ -121,6 +121,45 @@ if (!response.ok || !data.ok) {
 
     addMessage(data.reply || "No response received.", "assistant");
 
+if (data.memorySuggestion) {
+  const box = document.createElement("div");
+  box.style.cssText = "margin:12px;padding:14px;border:1px solid #888;border-radius:12px;";
+
+  const title = document.createElement("p");
+  title.textContent = lang === "fa"
+    ? "پیشنهاد ذخیره در حافظه"
+    : "Memory suggestion";
+
+  const content = document.createElement("p");
+  content.textContent = data.memorySuggestion;
+
+  const save = document.createElement("button");
+  save.textContent = lang === "fa" ? "تأیید و ذخیره" : "Approve and save";
+
+  const reject = document.createElement("button");
+  reject.textContent = lang === "fa" ? "رد کردن" : "Dismiss";
+  reject.style.marginInlineStart = "8px";
+
+  save.onclick = () => {
+    const items = getMemories();
+    if (!items.some(x => x.text === data.memorySuggestion)) {
+      items.unshift({
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+        text: data.memorySuggestion,
+        created: Date.now()
+      });
+      localStorage.setItem(memoriesKey, JSON.stringify(items));
+    }
+    renderMemories();
+    box.remove();
+  };
+
+  reject.onclick = () => box.remove();
+
+  box.append(title, content, save, reject);
+  $("#messages").appendChild(box);
+}
+
   } catch (error) {
   addMessage("خطا: " + error.message, "assistant");
   }

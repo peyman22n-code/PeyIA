@@ -68,6 +68,48 @@ function renderIdentity(){
       <strong style="color:#8bd5c5">${count}</strong>
     </div>
   `;
+    const backupLabels = {
+    fa: ["دریافت فایل پشتیبان", "بازیابی از فایل", "شامل شناسه، حافظه‌ها و ۳۰ پیام آخر"],
+    en: ["Export backup", "Restore from file", "Includes ID, memories and latest 30 messages"],
+    de: ["Backup exportieren", "Aus Datei wiederherstellen", "Enthält ID, Erinnerungen und 30 letzte Nachrichten"],
+    fr: ["Exporter la sauvegarde", "Restaurer depuis un fichier", "Inclut ID, souvenirs et 30 derniers messages"],
+    es: ["Exportar copia", "Restaurar desde archivo", "Incluye ID, recuerdos y 30 mensajes"],
+    ar: ["تصدير نسخة احتياطية", "استعادة من ملف", "تشمل الهوية والذكريات وآخر 30 رسالة"]
+  };
+
+  const backupWords = backupLabels[lang] || backupLabels.en;
+
+  const actions = document.createElement("div");
+  actions.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;";
+
+  const exportButton = document.createElement("button");
+  exportButton.type = "button";
+  exportButton.textContent = backupWords[0];
+  exportButton.onclick = exportPeyiaBackup;
+
+  const importButton = document.createElement("button");
+  importButton.type = "button";
+  importButton.textContent = backupWords[1];
+
+  const fileInput = document.createElement("input");
+  fileInput.type = "file";
+  fileInput.accept = "application/json,.json";
+  fileInput.hidden = true;
+  fileInput.onchange = () => {
+    if (fileInput.files && fileInput.files[0]) {
+      importPeyiaBackup(fileInput.files[0]);
+    }
+    fileInput.value = "";
+  };
+
+  importButton.onclick = () => fileInput.click();
+
+  const note = document.createElement("p");
+  note.textContent = backupWords[2];
+  note.style.cssText = "color:#9aabc1;font-size:12px;margin:12px 0 0;";
+
+  actions.append(exportButton, importButton, fileInput);
+  panel.append(actions, note);
 }
 function t(key){return (translations[lang]||translations.en)[key] || translations.en[key] || key}
 function applyLanguage(){

@@ -105,11 +105,27 @@ Do not pretend that external tools are connected.
       });
     }
 
-    return res.status(200).json({
-      ok: true,
-      engine: "peyIA ENGINE",
-      mode: "planning",
-      reply: data.choices?.[0]?.message?.content || ""
+  let reply = data.choices?.[0]?.message?.content || "";
+
+const memoryMatch = reply.match(
+  /\[\[PEYIA_MEMORY:\s*([\s\S]*?)\]\]/
+);
+
+const memorySuggestion = memoryMatch
+  ? memoryMatch[1].trim()
+  : null;
+
+if (memoryMatch) {
+  reply = reply.replace(memoryMatch[0], "").trim();
+}
+
+return res.status(200).json({
+  ok: true,
+  engine: "peyIA ENGINE",
+  mode: "planning",
+  reply,
+  memorySuggestion
+});
     });
 
   } catch (error) {

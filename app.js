@@ -45,7 +45,6 @@ function getChatHistory(){
 
 let chatHistory = getChatHistory();
 
-function addMessage(text,kind,save=true){
   
 function addMessage(text,kind,save=true){
   if(save && ["user","assistant"].includes(kind)){

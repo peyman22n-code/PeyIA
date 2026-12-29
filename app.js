@@ -10,7 +10,7 @@ let lang = localStorage.getItem("life-language") || "en";
 const $ = s => document.querySelector(s);
 const memoriesKey = "life-memories-v1";
 function t(key){return (translations[lang]||translations.en)[key] || translations.en[key] || key}
-function applyLanguage(){
+function applyLanguage(){restoreChatHistory();
   const dict=translations[lang]||translations.en, rtl=["fa","ar"].includes(lang);
   document.documentElement.lang=lang; document.documentElement.dir=rtl?"rtl":"ltr";
   document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;if(dict[k])el.innerHTML=dict[k]});

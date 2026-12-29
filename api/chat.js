@@ -18,13 +18,13 @@ export default async function handler(req, res) {
       });
     }
 
-    const providers = {
-      groq: {
-        url: "https://api.groq.com/openai/v1/chat/completions",
-        model: process.env.GROQ_MODEL || openai/gpt-oss-120b
-        key: process.env.GROQ_API_KEY
-      }
-    };
+  const providers = {
+  groq: {
+    url: "https://api.groq.com/openai/v1/chat/completions",
+    model: process.env.GROQ_MODEL || "openai/gpt-oss-120b",
+    key: process.env.GROQ_API_KEY
+  }
+};
 
     const selected = providers[provider];
 

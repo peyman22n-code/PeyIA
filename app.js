@@ -46,11 +46,7 @@ function getChatHistory(){
 let chatHistory = getChatHistory();
 
 function addMessage(text,kind,save=true){
-  if(save && ["user","assistant"].includes(kind)){
-    chatHistory.push({role:kind,content:text});
-    chatHistory=chatHistory.slice(-30);
-    localStorage.setItem(chatHistoryKey,JSON.stringify(chatHistory));
-  }
+  
 
   const box=$("#messages");
   if(!box)return;

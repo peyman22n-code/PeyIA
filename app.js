@@ -621,7 +621,49 @@ if (data.memorySuggestion) {
   addMessage("خطا: " + error.message, "assistant");
   }
 });
-$("#memoryForm").addEventListener("submit",e=>{e.preventDefault();const input=$("#memoryInput"),value=input.value.trim();if(!value)return;const items=getMemories();items.unshift({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),text:value,created:Date.now()});localStorage.setItem(memoriesKey,JSON.stringify(items));input.value="";renderMemories()});
+$("#memoryForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  const input = $("#memoryInput");
+  const value = input.value.trim();
+  const status = $("#authStatus");
+
+  if (!value) return;
+
+  const session = JSON.parse(
+    localStorage.getItem("peyia-auth-session-v1") || "null"
+  );
+
+  const button = e.submitter;
+  if (button) button.disabled = true;
+
+  try {
+    if (session?.access_token) {
+      await peyiaMemoryRequest("POST", { content: value });
+      await syncPeyiaMemories();
+
+      if (status) status.textContent = "حافظه با موفقیت در فضای ابری ذخیره شد.";
+    } else {
+      const items = getMemories();
+      items.unshift({
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+        text: value,
+        created: Date.now()
+      });
+
+      localStorage.setItem(memoriesKey, JSON.stringify(items));
+      renderMemories();
+
+      if (status) status.textContent = "حافظه فقط در این دستگاه ذخیره شد.";
+    }
+
+    input.value = "";
+  } catch (error) {
+    if (status) status.textContent = "خطا در ذخیره حافظه: " + error.message;
+  } finally {
+    if (button) button.disabled = false;
+  }
+});
 document.querySelectorAll("[data-prompt]").forEach(btn=>btn.onclick=()=>{document.querySelector('[data-tab="chat"]').click();$("#messageInput").value=btn.dataset.prompt;$("#messageInput").focus()});
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{})
 applyLanguage();restoreChatHistory();restorePeyiaSession();

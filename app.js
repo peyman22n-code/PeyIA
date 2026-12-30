@@ -48,6 +48,12 @@ function renderIdentity(){
         : "نشست حساب ابری فعال است.";
     }
   }
+  else {
+  if (heading) heading.textContent = "حالت مهمان";
+  if (description) {
+    description.textContent = "از حساب ابری خارج شده‌ای.";
+  }
+}
 
   let panel = $("#peyiaLocalIdentity");
 
@@ -100,6 +106,22 @@ function renderIdentity(){
 
   const actions = document.createElement("div");
   actions.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;";
+  const logoutButton = document.createElement("button");
+logoutButton.type = "button";
+logoutButton.textContent = lang === "fa" ? "خروج از حساب" : "Sign out";
+
+logoutButton.onclick = () => {
+  localStorage.removeItem("peyia-auth-session-v1");
+  const status = document.getElementById("authStatus");
+
+  if (status) {
+    status.textContent = "از حساب خارج شدی.";
+  }
+
+  renderIdentity();
+};
+
+actions.append(logoutButton);
 
   const exportButton = document.createElement("button");
   exportButton.type = "button";

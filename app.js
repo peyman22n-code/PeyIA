@@ -112,6 +112,42 @@ function renderIdentity(){
   panel.append(actions, note);
 }
 function t(key){return (translations[lang]||translations.en)[key] || translations.en[key] || key}
+async function peyiaAuth(action) {
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+  const status = document.getElementById("authStatus");
+
+  if (!email || password.length < 8) {
+    status.textContent = "ایمیل معتبر و رمز حداقل ۸ کاراکتری وارد کن.";
+    return;
+  }
+
+  status.textContent = "در حال اتصال...";
+
+  try {
+    const response = await fetch("/api/auth", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action, email, password })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.ok) {
+      throw new Error(data.error || "خطا در احراز هویت");
+    }
+
+    status.textContent = data.needsEmailConfirmation
+      ? "ثبت‌نام انجام شد؛ ایمیلت را برای تأیید بررسی کن."
+      : "ورود موفق بود. اتصال حساب برقرار شد.";
+
+  } catch (error) {
+    status.textContent = "خطا: " + error.message;
+  }
+}
+
+document.getElementById("signupButton").addEventListener("click", () => peyiaAuth("signup"));
+document.getElementById("loginButton").addEventListener("click", () => peyiaAuth("login"));
 function applyLanguage(){
   const dict=translations[lang]||translations.en, rtl=["fa","ar"].includes(lang);
   document.documentElement.lang=lang; document.documentElement.dir=rtl?"rtl":"ltr";

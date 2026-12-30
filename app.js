@@ -121,7 +121,9 @@ logoutButton.onclick = () => {
   renderIdentity();
 };
 
-actions.append(logoutButton);
+if (cloudSession?.access_token) {
+  actions.append(logoutButton);
+}
 
   const exportButton = document.createElement("button");
   exportButton.type = "button";

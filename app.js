@@ -398,9 +398,15 @@ function renderMemories(){
 
     if (session?.access_token) {
       await peyiaMemoryRequest("DELETE", { id: item.id });
-      await syncPeyiaMemories();
 
-      if (status) status.textContent = "حافظه از فضای ابری حذف شد.";
+localStorage.setItem(
+  memoriesKey,
+  JSON.stringify(getMemories().filter(x => x.id !== item.id))
+);
+
+renderMemories();
+
+if (status) status.textContent = "حافظه از فضای ابری حذف شد.";
     } else {
       localStorage.setItem(
         memoriesKey,

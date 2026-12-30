@@ -3,24 +3,79 @@ export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
 
   if (req.method !== "POST") {
+    res.setHeader("Allow", "POST");
     return res.status(405).json({
       ok: false,
       error: "Method not allowed"
     });
   }
 
-  try {
-    const { message, messages = [], memories = [] } = req.body || {};
+  const supabaseUrl = process.env.SUPABASE_URL;
+  const supabaseKey = process.env.SUPABASE_ANON_KEY;
+  const groqKey = process.env.GROQ_API_KEY;
 
-    if (!message || typeof message !== "string" || !message.trim()) {
-      return res.status(400).json({
+  if (!supabaseUrl || !supabaseKey || !groqKey) {
+    return res.status(503).json({
+      ok: false,
+      error: "Engine is not configured"
+    });
+  }
+
+  const authorization = req.headers.authorization || "";
+  const tokenMatch = authorization.match(/^Bearer\s+(\S+)$/i);
+  const accessToken = tokenMatch?.[1];
+
+  if (!accessToken) {
+    return res.status(401).json({
+      ok: false,
+      error: "Authentication required"
+    });
+  }
+
+  try {
+    const authResponse = await fetch(
+      supabaseUrl.replace(/\/+$/, "") + "/auth/v1/user",
+      {
+        headers: {
+          apikey: supabaseKey,
+          Authorization: `Bearer ${accessToken}`
+        },
+        signal: AbortSignal.timeout(10000)
+      }
+    );
+
+    if (!authResponse.ok) {
+      return res.status(401).json({
         ok: false,
-        error: "Message is required"
+        error: "Invalid or expired session"
       });
     }
 
-    const conversation = Array.isArray(messages)
-      ? messages
+    const user = await authResponse.json();
+
+    if (!user?.id) {
+      return res.status(401).json({
+        ok: false,
+        error: "Invalid user"
+      });
+    }
+
+    const body = req.body || {};
+    const message = body.message;
+
+    if (
+      typeof message !== "string" ||
+      !message.trim() ||
+      message.length > 10000
+    ) {
+      return res.status(400).json({
+        ok: false,
+        error: "Message must be between 1 and 10000 characters"
+      });
+    }
+
+    const conversation = Array.isArray(body.messages)
+      ? body.messages
           .filter(item =>
             item &&
             ["user", "assistant"].includes(item.role) &&
@@ -40,11 +95,14 @@ export default async function handler(req, res) {
       });
     }
 
-    const savedMemories = Array.isArray(memories)
-      ? memories
-          .filter(item => typeof item === "string" && item.trim())
+    const savedMemories = Array.isArray(body.memories)
+      ? body.memories
+          .filter(item =>
+            typeof item === "string" &&
+            item.trim()
+          )
           .slice(0, 20)
-          .map(item => item.slice(0, 500))
+          .map(item => item.trim().slice(0, 500))
       : [];
 
     const systemPrompt = `
@@ -70,68 +128,92 @@ Do not pretend that external tools are connected.
 [[PEYIA_MEMORY: the suggested memory]]
 - If there is no useful memory to suggest, do not append this marker.
 `;
-    const response = await fetch(
-      "https://api.groq.com/openai/v1/chat/completions",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${process.env.GROQ_API_KEY}`
-        },
-        body: JSON.stringify({
-          model: process.env.GROQ_MODEL || "openai/gpt-oss-120b",
-          messages: [
-            {
-              role: "system",
-              content: systemPrompt +
-                (savedMemories.length
-                  ? "\n\nSaved user memories:\n- " + savedMemories.join("\n- ")
-                  : "")
-            },
-            ...conversation
-          ],
-          temperature: 0.5
-        })
-      }
-    );
 
-    const data = await response.json();
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 30000);
+
+    let response;
+
+    try {
+      response = await fetch(
+        "https://api.groq.com/openai/v1/chat/completions",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${groqKey}`
+          },
+          body: JSON.stringify({
+            model: process.env.GROQ_MODEL || "openai/gpt-oss-120b",
+            messages: [
+              {
+                role: "system",
+                content: systemPrompt +
+                  (savedMemories.length
+                    ? "\n\nSaved user memories:\n- " +
+                      savedMemories.join("\n- ")
+                    : "")
+              },
+              ...conversation
+            ],
+            temperature: 0.5
+          }),
+          signal: controller.signal
+        }
+      );
+    } finally {
+      clearTimeout(timeout);
+    }
 
     if (!response.ok) {
       return res.status(502).json({
         ok: false,
-        error: "Engine provider request failed",
-        details: data?.error?.message || "Unknown error"
+        error: "AI provider request failed"
       });
     }
 
-  let reply = data.choices?.[0]?.message?.content || "";
+    const data = await response.json();
+    const replyContent = data?.choices?.[0]?.message?.content;
 
-const memoryMatch = reply.match(
-  /\[\[PEYIA_MEMORY:\s*([\s\S]*?)\]\]/
-);
+    if (typeof replyContent !== "string" || !replyContent.trim()) {
+      return res.status(502).json({
+        ok: false,
+        error: "AI provider returned an invalid response"
+      });
+    }
 
-const memorySuggestion = memoryMatch
-  ? memoryMatch[1].trim()
-  : null;
+    let reply = replyContent;
 
-if (memoryMatch) {
-  reply = reply.replace(memoryMatch[0], "").trim();
-}
+    const memoryMatch = reply.match(
+      /\[\[PEYIA_MEMORY:\s*([\s\S]*?)\]\]/
+    );
 
-return res.status(200).json({
-  ok: true,
-  engine: "peyIA ENGINE",
-  mode: "planning",
-  reply,
-  memorySuggestion
-});
+    const memorySuggestion = memoryMatch
+      ? memoryMatch[1].trim().slice(0, 500)
+      : null;
 
+    if (memoryMatch) {
+      reply = reply.replace(memoryMatch[0], "").trim();
+    }
+
+    return res.status(200).json({
+      ok: true,
+      engine: "peyIA ENGINE",
+      mode: "planning",
+      reply,
+      memorySuggestion
+    });
 
   } catch (error) {
-    return res.status(500).json({
+    console.error("PeyIA engine error:", error);
+
+    return res.status(
+      error.name === "TimeoutError" || error.name === "AbortError"
+        ? 504
+        : 500
+    ).json({
       ok: false,
-      error: "Internal server error"
+      error: "Engine request failed or timed out"
     });
   }
 }

@@ -1,21 +1,4 @@
-export default async function handler(req, res) {
-  res.setHeader("Cache-Control", "no-store");
 
-  if (req.method !== "POST") {
-    return res.status(405).json({ ok: false, error: "Method not allowed" });
-  }
-
-  const { action, email, password, refresh_token, access_token } = req.body || {};
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_ANON_KEY;
-
-  if (!url || !key) {
-    return res.status(503).json({ ok: false, error: "Supabase not configured" });
-  }
-
-  if (!["signup", "login", "recover", "refresh", "logout"].includes(action)) {
-    return res.status(400).json({ ok: false, error: "Invalid action" });
-  }
 
   if (action === "logout") {
   endpoint = "/auth/v1/logout";
@@ -87,4 +70,3 @@ const data = raw ? JSON.parse(raw) : {};
       error: "Connection failed"
     });
   }
-}

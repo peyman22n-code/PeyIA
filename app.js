@@ -178,6 +178,13 @@ async function restorePeyiaSession(){
     }));
 
     if (status) status.textContent = "نشست حساب با موفقیت بازیابی شد.";
+        try {
+      await syncPeyiaMemories();
+      if (status) status.textContent = "حساب ابری و حافظه‌ها همگام شدند.";
+    } catch (error) {
+      if (status) status.textContent =
+        "حساب فعال است؛ همگام‌سازی حافظه ناموفق بود: " + error.message;
+    }
   } catch (error) {
     localStorage.removeItem(key);
     if (status) status.textContent = "نشست قبلی معتبر نبود؛ دوباره وارد حساب شو.";

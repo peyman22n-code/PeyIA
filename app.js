@@ -158,6 +158,16 @@ async function peyiaAuth(action) {
 
 document.getElementById("signupButton").addEventListener("click", () => peyiaAuth("signup"));
 document.getElementById("loginButton").addEventListener("click", () => peyiaAuth("login"));
+const recoverButton = document.getElementById("recoverButton");
+
+if (recoverButton) {
+  recoverButton.addEventListener("click", () => {
+    const status = document.getElementById("authStatus");
+    if (status) {
+      status.textContent = "بازیابی رمز عبور هنوز در حال تکمیل است.";
+    }
+  });
+}
 async function peyiaAuth(action) {
   const emailInput = document.getElementById("authEmail");
   const passwordInput = document.getElementById("authPassword");

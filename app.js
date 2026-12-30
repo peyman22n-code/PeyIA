@@ -228,6 +228,7 @@ async function peyiaAuth(action) {
     if (loginButton) loginButton.disabled = false;
   }
 }
+function applyLanguage(){
   const dict=translations[lang]||translations.en, rtl=["fa","ar"].includes(lang);
   document.documentElement.lang=lang; document.documentElement.dir=rtl?"rtl":"ltr";
   document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;if(dict[k])el.innerHTML=dict[k]});

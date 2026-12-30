@@ -5,7 +5,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ ok: false, error: "Method not allowed" });
   }
 
-  const { action, email, password } = req.body || {};
+  const { action, email, password, refresh_token } = req.body || {};
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_ANON_KEY;
 
@@ -13,20 +13,37 @@ export default async function handler(req, res) {
     return res.status(503).json({ ok: false, error: "Supabase not configured" });
   }
 
-  if (!["signup", "login", "recover"].includes(action)) {
+  if (!["signup", "login", "recover", "refresh"].includes(action)) {
     return res.status(400).json({ ok: false, error: "Invalid action" });
   }
 
-  if (!email || (action !== "recover" && (!password || password.length < 8))) {
+  if (action === "refresh" && !refresh_token) {
+    return res.status(400).json({ ok: false, error: "Refresh token required" });
+  }
+
+  if (action !== "refresh" &&
+      (!email || (action !== "recover" && (!password || password.length < 8)))) {
     return res.status(400).json({ ok: false, error: "Invalid email or password" });
   }
 
   try {
-    const endpoint = action === "signup"
-      ? "/auth/v1/signup"
-      : action === "login"
-        ? "/auth/v1/token?grant_type=password"
-        : "/auth/v1/recover?redirect_to=" + encodeURIComponent("https://peyia.vercel.app/");
+    let endpoint;
+    let body;
+
+    if (action === "signup") {
+      endpoint = "/auth/v1/signup";
+      body = { email, password };
+    } else if (action === "login") {
+      endpoint = "/auth/v1/token?grant_type=password";
+      body = { email, password };
+    } else if (action === "refresh") {
+      endpoint = "/auth/v1/token?grant_type=refresh_token";
+      body = { refresh_token };
+    } else {
+      endpoint = "/auth/v1/recover?redirect_to=" +
+        encodeURIComponent("https://peyia.vercel.app/");
+      body = { email };
+    }
 
     const response = await fetch(url.replace(/\/$/, "") + endpoint, {
       method: "POST",
@@ -34,7 +51,7 @@ export default async function handler(req, res) {
         "Content-Type": "application/json",
         "apikey": key
       },
-      body: JSON.stringify(action === "recover" ? { email } : { email, password })
+      body: JSON.stringify(body)
     });
 
     const data = await response.json();
@@ -42,7 +59,8 @@ export default async function handler(req, res) {
     if (!response.ok) {
       return res.status(response.status).json({
         ok: false,
-        error: data.msg || data.message || data.error_description || "Authentication failed"
+        error: data.msg || data.message ||
+          data.error_description || "Authentication failed"
       });
     }
 

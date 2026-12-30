@@ -110,15 +110,44 @@ function renderIdentity(){
 logoutButton.type = "button";
 logoutButton.textContent = lang === "fa" ? "خروج از حساب" : "Sign out";
 
-logoutButton.onclick = () => {
-  localStorage.removeItem("peyia-auth-session-v1");
-  const status = document.getElementById("authStatus");
+logoutButton.onclick = async () => {
+  logoutButton.disabled = true;
 
-  if (status) {
-    status.textContent = "از حساب خارج شدی.";
+  try {
+    const response = await fetch("/api/auth", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        action: "logout",
+        access_token: cloudSession.access_token
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.ok) {
+      throw new Error(data.error || "Logout failed");
+    }
+
+    localStorage.removeItem("peyia-auth-session-v1");
+
+    const status = document.getElementById("authStatus");
+    if (status) {
+      status.textContent = "با موفقیت از حساب خارج شدی.";
+    }
+
+    renderIdentity();
+
+  } catch (error) {
+    logoutButton.disabled = false;
+
+    const status = document.getElementById("authStatus");
+    if (status) {
+      status.textContent = "خروج انجام نشد: " + error.message;
+    }
   }
-
-  renderIdentity();
 };
 
 if (cloudSession?.access_token) {

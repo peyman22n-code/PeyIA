@@ -111,6 +111,61 @@ function renderIdentity(){
   actions.append(exportButton, importButton, fileInput);
   panel.append(actions, note);
 }
+async function restorePeyiaSession(){
+  const key = "peyia-auth-session-v1";
+  const status = document.getElementById("authStatus");
+
+  let oldSession;
+
+  try {
+    oldSession = JSON.parse(localStorage.getItem(key) || "null");
+  } catch {
+    localStorage.removeItem(key);
+    renderIdentity();
+    return;
+  }
+
+  if (!oldSession) {
+    renderIdentity();
+    return;
+  }
+
+  if (!oldSession.refresh_token) {
+    localStorage.removeItem(key);
+    renderIdentity();
+    return;
+  }
+
+  try {
+    const response = await fetch("/api/auth", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "refresh",
+        refresh_token: oldSession.refresh_token
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.ok || !data.session?.access_token) {
+      throw new Error("Session refresh failed");
+    }
+
+    localStorage.setItem(key, JSON.stringify({
+      access_token: data.session.access_token,
+      refresh_token: data.session.refresh_token,
+      user: data.user || oldSession.user || null
+    }));
+
+    if (status) status.textContent = "نشست حساب با موفقیت بازیابی شد.";
+  } catch (error) {
+    localStorage.removeItem(key);
+    if (status) status.textContent = "نشست قبلی معتبر نبود؛ دوباره وارد حساب شو.";
+  }
+
+  renderIdentity();
+}
 function t(key){return (translations[lang]||translations.en)[key] || translations.en[key] || key}
 async function peyiaAuth(action) {
   const email = document.getElementById("authEmail").value.trim();
@@ -484,5 +539,5 @@ if (data.memorySuggestion) {
 });
 $("#memoryForm").addEventListener("submit",e=>{e.preventDefault();const input=$("#memoryInput"),value=input.value.trim();if(!value)return;const items=getMemories();items.unshift({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),text:value,created:Date.now()});localStorage.setItem(memoriesKey,JSON.stringify(items));input.value="";renderMemories()});
 document.querySelectorAll("[data-prompt]").forEach(btn=>btn.onclick=()=>{document.querySelector('[data-tab="chat"]').click();$("#messageInput").value=btn.dataset.prompt;$("#messageInput").focus()});
-if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
-applyLanguage();restoreChatHistory();
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{})
+applyLanguage();restoreChatHistory();restorePeyiaSession();

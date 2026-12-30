@@ -589,16 +589,27 @@ $("#chatForm").addEventListener("submit", async e => {
   addMessage(value, "user");
   input.value = "";
 try {
+
+
+const session = JSON.parse(
+  localStorage.getItem("peyia-auth-session-v1") || "null"
+);
+
+if (!session?.access_token) {
+  throw new Error("برای استفاده از هوش مصنوعی ابتدا وارد حساب شو.");
+}
+
 const response = await fetch("/api/engine", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-body: JSON.stringify({
-  message: value,
-  messages: chatHistory.slice(-20),
-  memories: getMemories().slice(0, 20).map(item => item.text)
-})
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    "Authorization": "Bearer " + session.access_token
+  },
+  body: JSON.stringify({
+    message: value,
+    messages: chatHistory.slice(-20),
+    memories: getMemories().slice(0, 20).map(item => item.text)
+  })
 });
 
     const data = await response.json();

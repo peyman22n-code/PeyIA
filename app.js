@@ -29,6 +29,25 @@ function getPeyiaID(){
 function renderIdentity(){
   const card = $("#identityView .identity-card");
   if(!card) return;
+    let cloudSession = null;
+
+  try {
+    cloudSession = JSON.parse(
+      localStorage.getItem("peyia-auth-session-v1") || "null"
+    );
+  } catch {}
+
+  const heading = card.querySelector("h2");
+  const description = card.querySelector("p");
+
+  if (cloudSession && cloudSession.access_token) {
+    if (heading) heading.textContent = "حساب ابری فعال";
+    if (description) {
+      description.textContent = cloudSession.user?.email
+        ? "متصل به حساب: " + cloudSession.user.email
+        : "نشست حساب ابری فعال است.";
+    }
+  }
 
   let panel = $("#peyiaLocalIdentity");
 

@@ -384,7 +384,33 @@ function renderMemories(){
     const p=document.createElement("p");p.textContent=item.text;
     const date=document.createElement("small");date.textContent=new Date(item.created).toLocaleDateString(lang);
     const del=document.createElement("button");del.textContent="×";del.setAttribute("aria-label","Delete memory");
-    del.onclick=()=>{localStorage.setItem(memoriesKey,JSON.stringify(getMemories().filter(x=>x.id!==item.id)));renderMemories()};
+    del.onclick = async () => {
+  const session = JSON.parse(
+    localStorage.getItem("peyia-auth-session-v1") || "null"
+  );
+
+  del.disabled = true;
+
+  try {
+    if (session?.access_token) {
+      await peyiaMemoryRequest("DELETE", { id: item.id });
+      await syncPeyiaMemories();
+
+      const status = $("#authStatus");
+      if (status) status.textContent = "حافظه از فضای ابری حذف شد.";
+    } else {
+      localStorage.setItem(
+        memoriesKey,
+        JSON.stringify(getMemories().filter(x => x.id !== item.id))
+      );
+      renderMemories();
+    }
+  } catch (error) {
+    del.disabled = false;
+    const status = $("#authStatus");
+    if (status) status.textContent = "خطا در حذف حافظه: " + error.message;
+  }
+};
     row.append(p,date,del);list.append(row);
   });
 }

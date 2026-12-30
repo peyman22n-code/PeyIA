@@ -13,14 +13,23 @@ export default async function handler(req, res) {
     return res.status(503).json({ ok: false, error: "Supabase not configured" });
   }
 
-  if (!["signup", "login", "recover", "refresh"].includes(action)) {
+  if (!["signup", "login", "recover", "refresh", "logout"].includes(action)) {
     return res.status(400).json({ ok: false, error: "Invalid action" });
   }
 
-  if (action === "refresh" && !refresh_token) {
+  if (action === "logout") {
+  endpoint = "/auth/v1/logout";
+  body = {};
+} else if (action === "signup") {
     return res.status(400).json({ ok: false, error: "Refresh token required" });
   }
-
+  
+if (action === "logout" && !access_token) {
+  return res.status(400).json({
+    ok: false,
+    error: "Access token required"
+  });
+}
   if (action !== "refresh" &&
       (!email || (action !== "recover" && (!password || password.length < 8)))) {
     return res.status(400).json({ ok: false, error: "Invalid email or password" });
@@ -30,31 +39,28 @@ export default async function handler(req, res) {
     let endpoint;
     let body;
 
-    if (action === "signup") {
-      endpoint = "/auth/v1/signup";
-      body = { email, password };
-    } else if (action === "login") {
-      endpoint = "/auth/v1/token?grant_type=password";
-      body = { email, password };
-    } else if (action === "refresh") {
-      endpoint = "/auth/v1/token?grant_type=refresh_token";
-      body = { refresh_token };
-    } else {
-      endpoint = "/auth/v1/recover?redirect_to=" +
-        encodeURIComponent("https://peyia.vercel.app/");
-      body = { email };
-    }
+    if (!["refresh", "logout"].includes(action) &&
+    (!email || (action !== "recover" && (!password || password.length < 8)))) {
+  return res.status(400).json({ ok: false, error: "Invalid email or password" });
+}
 
     const response = await fetch(url.replace(/\/$/, "") + endpoint, {
       method: "POST",
       headers: {
-        "Content-Type": "application/json",
-        "apikey": key
-      },
+  "Content-Type": "application/json",
+  "apikey": key,
+  ...(action === "logout"
+    ? { "Authorization": "Bearer " + access_token }
+    : {})
+},
       body: JSON.stringify(body)
     });
+    if (action === "logout") {
+  return res.status(200).json({ ok: true });
+}
 
-    const data = await response.json();
+    const raw = await response.text();
+const data = raw ? JSON.parse(raw) : {};
 
     if (!response.ok) {
       return res.status(response.status).json({

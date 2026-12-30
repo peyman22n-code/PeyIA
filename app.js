@@ -385,30 +385,38 @@ function renderMemories(){
     const date=document.createElement("small");date.textContent=new Date(item.created).toLocaleDateString(lang);
     const del=document.createElement("button");del.textContent="×";del.setAttribute("aria-label","Delete memory");
     del.onclick = async () => {
-  const session = JSON.parse(
-    localStorage.getItem("peyia-auth-session-v1") || "null"
-  );
+  const status = $("#authStatus");
+
+  if (status) status.textContent = "در حال حذف حافظه...";
 
   del.disabled = true;
 
   try {
+    const session = JSON.parse(
+      localStorage.getItem("peyia-auth-session-v1") || "null"
+    );
+
     if (session?.access_token) {
       await peyiaMemoryRequest("DELETE", { id: item.id });
       await syncPeyiaMemories();
 
-      const status = $("#authStatus");
       if (status) status.textContent = "حافظه از فضای ابری حذف شد.";
     } else {
       localStorage.setItem(
         memoriesKey,
         JSON.stringify(getMemories().filter(x => x.id !== item.id))
       );
+
       renderMemories();
+
+      if (status) status.textContent = "حافظه از دستگاه حذف شد.";
     }
   } catch (error) {
     del.disabled = false;
-    const status = $("#authStatus");
-    if (status) status.textContent = "خطا در حذف حافظه: " + error.message;
+
+    if (status) {
+      status.textContent = "خطا در حذف: " + error.message;
+    }
   }
 };
     row.append(p,date,del);list.append(row);

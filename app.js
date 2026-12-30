@@ -137,6 +137,48 @@ async function peyiaAuth(action) {
       throw new Error(data.error || "خطا در احراز هویت");
     }
 
+    if (data.session && data.session.access_token) {
+      localStorage.setItem("peyia-auth-session-v1", JSON.stringify({
+        access_token: data.session.access_token,
+        refresh_token: data.session.refresh_token,
+        user: data.user || null
+      }));
+
+      status.textContent = "ورود موفق بود. نشست حساب ذخیره شد.";
+    } else {
+      status.textContent = data.needsEmailConfirmation
+        ? "ثبت‌نام انجام شد؛ ایمیلت را برای تأیید بررسی کن."
+        : "عملیات انجام شد، اما نشست حساب دریافت نشد.";
+    }
+
+  } catch (error) {
+    status.textContent = "خطا: " + error.message;
+  }
+}
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+  const status = document.getElementById("authStatus");
+
+  if (!email || password.length < 8) {
+    status.textContent = "ایمیل معتبر و رمز حداقل ۸ کاراکتری وارد کن.";
+    return;
+  }
+
+  status.textContent = "در حال اتصال...";
+
+  try {
+    const response = await fetch("/api/auth", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action, email, password })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.ok) {
+      throw new Error(data.error || "خطا در احراز هویت");
+    }
+
     status.textContent = data.needsEmailConfirmation
       ? "ثبت‌نام انجام شد؛ ایمیلت را برای تأیید بررسی کن."
       : "ورود موفق بود. اتصال حساب برقرار شد.";

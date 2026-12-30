@@ -630,19 +630,66 @@ if (data.memorySuggestion) {
   reject.textContent = lang === "fa" ? "رد کردن" : "Dismiss";
   reject.style.marginInlineStart = "8px";
 
-  save.onclick = () => {
+  save.onclick = async () => {
+  const status = $("#authStatus");
+  save.disabled = true;
+
+  try {
+    const session = JSON.parse(
+      localStorage.getItem("peyia-auth-session-v1") || "null"
+    );
+
     const items = getMemories();
-    if (!items.some(x => x.text === data.memorySuggestion)) {
-      items.unshift({
-        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
-        text: data.memorySuggestion,
-        created: Date.now()
-      });
-      localStorage.setItem(memoriesKey, JSON.stringify(items));
+    const exists = items.some(
+      x => x.text === data.memorySuggestion
+    );
+
+    if (!exists) {
+      if (session?.access_token) {
+        await peyiaMemoryRequest("POST", {
+          content: data.memorySuggestion
+        });
+
+        await syncPeyiaMemories();
+
+        if (status) {
+          status.textContent = "پیشنهاد در حافظه ابری ذخیره شد.";
+        }
+      } else {
+        items.unshift({
+          id: crypto.randomUUID
+            ? crypto.randomUUID()
+            : String(Date.now()),
+          text: data.memorySuggestion,
+          created: Date.now()
+        });
+
+        localStorage.setItem(
+          memoriesKey,
+          JSON.stringify(items)
+        );
+
+        renderMemories();
+
+        if (status) {
+          status.textContent = "پیشنهاد در دستگاه ذخیره شد.";
+        }
+      }
+    } else {
+      if (status) {
+        status.textContent = "این حافظه قبلاً ذخیره شده است.";
+      }
     }
-    renderMemories();
+
     box.remove();
-  };
+  } catch (error) {
+    save.disabled = false;
+
+    if (status) {
+      status.textContent = "خطا در ذخیره پیشنهاد: " + error.message;
+    }
+  }
+};
 
   reject.onclick = () => box.remove();
 

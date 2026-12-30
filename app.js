@@ -185,6 +185,64 @@ async function restorePeyiaSession(){
 
   renderIdentity();
 }
+async function peyiaMemoryRequest(method, body = null) {
+  const session = JSON.parse(
+    localStorage.getItem("peyia-auth-session-v1") || "null"
+  );
+
+  if (!session?.access_token) {
+    throw new Error("حساب ابری فعال نیست.");
+  }
+
+  const response = await fetch("/api/memories", {
+    method,
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer " + session.access_token
+    },
+    ...(body ? { body: JSON.stringify(body) } : {})
+  });
+
+  const data = await response.json();
+
+  if (!response.ok || !data.ok) {
+    throw new Error(data.error || "خطا در ارتباط با حافظه ابری");
+  }
+
+  return data;
+}
+
+async function syncPeyiaMemories() {
+  const localItems = getMemories();
+
+  const cloudData = await peyiaMemoryRequest("GET");
+  const cloudItems = cloudData.memories || [];
+
+  for (const item of localItems) {
+    if (
+      item.text &&
+      !cloudItems.some(memory => memory.content === item.text)
+    ) {
+      await peyiaMemoryRequest("POST", {
+        content: item.text
+      });
+    }
+  }
+
+  const updated = await peyiaMemoryRequest("GET");
+
+  const memories = (updated.memories || []).map(item => ({
+    id: item.id,
+    text: item.content,
+    created: new Date(item.created_at).getTime()
+  }));
+
+  localStorage.setItem(memoriesKey, JSON.stringify(memories));
+
+  renderMemories();
+
+  return memories;
+}
 function t(key){return (translations[lang]||translations.en)[key] || translations.en[key] || key}
 async function peyiaAuth(action) {
   const email = document.getElementById("authEmail").value.trim();

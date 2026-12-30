@@ -220,29 +220,22 @@ async function peyiaMemoryRequest(method, body = null) {
 }
 
 async function syncPeyiaMemories() {
-  const localItems = getMemories();
-
   const cloudData = await peyiaMemoryRequest("GET");
   const cloudItems = cloudData.memories || [];
 
-  for (const item of localItems) {
-    if (
-      item.text &&
-      !cloudItems.some(memory => memory.content === item.text)
-    ) {
-      await peyiaMemoryRequest("POST", {
-        content: item.text
+  const uniqueMemories = new Map();
+
+  for (const item of cloudItems) {
+    if (item.content && !uniqueMemories.has(item.content)) {
+      uniqueMemories.set(item.content, {
+        id: item.id,
+        text: item.content,
+        created: new Date(item.created_at).getTime()
       });
     }
   }
 
-  const updated = await peyiaMemoryRequest("GET");
-
-  const memories = (updated.memories || []).map(item => ({
-    id: item.id,
-    text: item.content,
-    created: new Date(item.created_at).getTime()
-  }));
+  const memories = Array.from(uniqueMemories.values());
 
   localStorage.setItem(memoriesKey, JSON.stringify(memories));
 

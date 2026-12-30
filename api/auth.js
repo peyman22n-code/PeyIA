@@ -5,7 +5,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ ok: false, error: "Method not allowed" });
   }
 
-  const { action, email, password, refresh_token } = req.body || {};
+  const { action, email, password, refresh_token, access_token } = req.body || {};
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_ANON_KEY;
 

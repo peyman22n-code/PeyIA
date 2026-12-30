@@ -1,5 +1,4 @@
-export default async function handler(req, res) {
-  res.setHeader("Cache-Control", "no-store");
+", "no-store");
 
   if (req.method !== "POST") {
     return res.status(405).json({ ok: false, error: "Method not allowed" });
@@ -13,18 +12,20 @@ export default async function handler(req, res) {
     return res.status(503).json({ ok: false, error: "Supabase not configured" });
   }
 
-  if (!["signup", "login"].includes(action)) {
+  if (!["signup", "login", "recover"].includes(action)) {
     return res.status(400).json({ ok: false, error: "Invalid action" });
   }
 
-  if (!email || !password || password.length < 8) {
+  if (!email || (action !== "recover" && (!password || password.length < 8))) {
     return res.status(400).json({ ok: false, error: "Invalid email or password" });
   }
 
   try {
     const endpoint = action === "signup"
       ? "/auth/v1/signup"
-      : "/auth/v1/token?grant_type=password";
+      : action === "login"
+        ? "/auth/v1/token?grant_type=password"
+        : "/auth/v1/recover?redirect_to=" + encodeURIComponent("https://peyia.vercel.app/");
 
     const response = await fetch(url.replace(/\/$/, "") + endpoint, {
       method: "POST",
@@ -32,7 +33,7 @@ export default async function handler(req, res) {
         "Content-Type": "application/json",
         "apikey": key
       },
-      body: JSON.stringify({ email, password })
+      body: JSON.stringify(action === "recover" ? { email } : { email, password })
     });
 
     const data = await response.json();
@@ -51,9 +52,17 @@ export default async function handler(req, res) {
         access_token: data.access_token,
         refresh_token: data.refresh_token
       } : null,
-      needsEmailConfirmation: action === "signup" && !data.access_token
+      needsEmailConfirmation: action === "signup" && !data.access_token,
+      recoveryEmailSent: action === "recover"
     });
 
+  } catch (error) {
+    return res.status(500).json({
+      ok: false,
+      error: "Connection failed"
+    });
+  }
+}
   } catch (error) {
     return res.status(500).json({
       ok: false,

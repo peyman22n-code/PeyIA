@@ -85,6 +85,19 @@
           <div class="identity-symbol">◎</div><div><span class="card-kicker" data-i18n="accountStatus">ACCOUNT STATUS</span><h2 data-i18n="guestMode">Guest mode</h2><p data-i18n="identityStatus">No account or cloud identity has been created in this prototype.</p></div>
         </div>
         <div class="feature-grid">
+          <div class="identity-card" id="cloudAuthCard" style="margin-top:16px;display:block">
+  <h2>حساب ابری peyIA</h2>
+  <p>برای اتصال حافظه و هویت خود ثبت‌نام کن یا وارد شو.</p>
+  <form id="cloudAuthForm">
+    <input id="authEmail" type="email" placeholder="ایمیل" required>
+    <input id="authPassword" type="password" placeholder="رمز عبور (حداقل ۸ کاراکتر)" minlength="8" required>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+      <button type="button" id="signupButton">ثبت‌نام</button>
+      <button type="button" id="loginButton">ورود</button>
+    </div>
+    <p id="authStatus" aria-live="polite"></p>
+  </form>
+</div>
           <article><span>01</span><h3 data-i18n="privacyTitle">Privacy by design</h3><p data-i18n="privacyText">Clear controls for viewing, editing, exporting and deleting personal data.</p></article>
           <article><span>02</span><h3 data-i18n="portableTitle">Portable identity</h3><p data-i18n="portableText">A consistent identity across web and mobile, designed for user-controlled portability.</p></article>
         </div>

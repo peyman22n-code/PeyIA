@@ -158,7 +158,66 @@ async function peyiaAuth(action) {
 
 document.getElementById("signupButton").addEventListener("click", () => peyiaAuth("signup"));
 document.getElementById("loginButton").addEventListener("click", () => peyiaAuth("login"));
-function applyLanguage(){
+async function peyiaAuth(action) {
+  const emailInput = document.getElementById("authEmail");
+  const passwordInput = document.getElementById("authPassword");
+  const status = document.getElementById("authStatus");
+  const signupButton = document.getElementById("signupButton");
+  const loginButton = document.getElementById("loginButton");
+
+  if (!emailInput || !passwordInput || !status) return;
+
+  const email = emailInput.value.trim();
+  const password = passwordInput.value;
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    status.textContent = "ایمیل معتبر وارد کن.";
+    return;
+  }
+
+  if (action !== "recover" && password.length < 8) {
+    status.textContent = "رمز عبور باید حداقل ۸ کاراکتر باشد.";
+    return;
+  }
+
+  status.textContent = "در حال اتصال...";
+
+  if (signupButton) signupButton.disabled = true;
+  if (loginButton) loginButton.disabled = true;
+
+  try {
+    const response = await fetch("/api/auth", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action, email, password })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.ok) {
+      throw new Error(data.error || "خطا در احراز هویت");
+    }
+
+    if (data.session?.access_token) {
+      localStorage.setItem("peyia-auth-session-v1", JSON.stringify({
+        access_token: data.session.access_token,
+        refresh_token: data.session.refresh_token,
+        user: data.user || null
+      }));
+
+      status.textContent = "ورود موفق بود. نشست حساب ذخیره شد.";
+    } else {
+      status.textContent = data.needsEmailConfirmation
+        ? "ثبت‌نام انجام شد؛ ایمیلت را برای تأیید بررسی کن."
+        : "درخواست انجام شد، اما نشست حساب دریافت نشد.";
+    }
+  } catch (error) {
+    status.textContent = "خطا: " + error.message;
+  } finally {
+    if (signupButton) signupButton.disabled = false;
+    if (loginButton) loginButton.disabled = false;
+  }
+}
   const dict=translations[lang]||translations.en, rtl=["fa","ar"].includes(lang);
   document.documentElement.lang=lang; document.documentElement.dir=rtl?"rtl":"ltr";
   document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;if(dict[k])el.innerHTML=dict[k]});
